@@ -147,13 +147,12 @@ def build_face_dataset(
 
 
 def build_generator(config: FaceGANConfig) -> Model:
-    """Create the notebook's downsample/upsample 128x128 face generator."""
+    """Create a downsample/upsample generator for 128x128 face images."""
 
     model = Sequential(name="face_generator")
     model.add(layers.Input(shape=(config.latent_dim,), name="latent_vector"))
 
-    # This full-resolution projection preserves the notebook architecture and is
-    # the generator's largest single dense allocation.
+    # The full-resolution projection is the generator's largest dense allocation.
     model.add(
         layers.Dense(
             config.image_size * config.image_size * config.channels,

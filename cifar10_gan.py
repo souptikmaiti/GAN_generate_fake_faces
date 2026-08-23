@@ -60,7 +60,7 @@ def load_cifar10_dataset(config: CifarGANConfig) -> tuple[tf.data.Dataset, int]:
 
 
 def build_generator(latent_dim: int = 100) -> Model:
-    """Create the 100-D noise to 32x32 RGB generator from the notebook."""
+    """Create a generator that maps 100-D noise to a 32x32 RGB image."""
 
     return Sequential(
         [

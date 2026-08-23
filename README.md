@@ -1,17 +1,15 @@
 # GAN Image Generation
 
-This directory contains modular Python implementations of the GAN workflows in
-the following notebooks:
+This directory contains two modular implementations of unconditional generative
+adversarial networks for image generation:
 
-| Python script | Source notebook | Purpose |
-| --- | --- | --- |
-| `cifar10_gan.py` | `GenAI_005_Build_GAN.ipynb` | Train an unconditional GAN on 32×32 CIFAR-10 images. |
-| `face_gan.py` | `GenAI_006_Generating_fake_faces_using_GAN.ipynb` | Train an unconditional GAN on 128×128 face images. |
+| Python script | Purpose |
+| --- | --- |
+| `cifar10_gan.py` | Train an unconditional GAN on 32×32 CIFAR-10 images. |
+| `face_gan.py` | Train an unconditional GAN on 128×128 face images. |
 
-The scripts retain the datasets, normalization, latent-space size, model
-architectures, optimizers, and adversarial objectives of their respective
-notebooks. They reorganize the notebook cells into reusable configuration,
-data-loading, model-building, training, sampling, and command-line components.
+Both scripts provide reusable configuration, data-loading, model-building,
+training, sampling, and command-line components.
 
 ## GAN training flow
 
@@ -75,7 +73,7 @@ Generator:     100-D noise → 4×4×256 → 8×8 → 16×16 → 32×32×3
 Discriminator: 32×32×3 → 16×16 → 8×8 → 4×4 → real/fake logit
 ```
 
-Run with notebook-aligned defaults:
+Run with the default training configuration:
 
 ```bash
 python cifar10_gan.py \
@@ -157,19 +155,16 @@ The sample grids use the same fixed noise vectors at each checkpoint. Changes
 between grids therefore reflect model training instead of different random
 inputs.
 
-## Implementation corrections
+## Implementation details
 
-The modular versions preserve the intended notebook logic while correcting two
-issues in the recorded notebook implementations:
+The training implementation makes the generator and discriminator update
+boundaries explicit:
 
-- CIFAR-10 training uses explicit gradient updates instead of freezing the
-  discriminator object globally in a combined Keras model. This keeps the
-  discriminator trainable during its own update and fixed during the generator
-  optimizer update.
-- Both discriminators return logits without a sigmoid. This matches
-  `BinaryCrossentropy(from_logits=True)` and removes the probability/logit
-  mismatch present in the face notebook.
+- Explicit gradient updates keep the discriminator trainable during its own
+  update while excluding its parameters from the generator optimizer update.
+- Both discriminators return logits without a sigmoid, matching
+  `BinaryCrossentropy(from_logits=True)`.
 
-Additional operational changes include lazy face-image loading, shuffled fixed
-batches, deterministic progress noise, modern `.keras` model files, and CLI
-overrides for short or full training runs.
+Additional operational choices include lazy face-image loading, shuffled fixed
+batches, deterministic progress noise, `.keras` model files, and CLI overrides
+for short or full training runs.
